@@ -14,7 +14,7 @@ import { landscapePage, landscapeHero, landscapeBreadcrumbs, landscapeStats, lan
 export const Route = createFileRoute("/landscape")({
   head: () =>
     meta(
-      "Landscape",
+      "اللاندسكيب وتصميم الحدائق",
       "خدمات هندسة وتصميم اللاندسكيب: معاينة، تصميم ثلاثي الأبعاد، وتنفيذ باحتراف مع الري الذكي والإنارة البيئية.",
       "/landscape",
     ),

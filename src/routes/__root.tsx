@@ -18,22 +18,24 @@ import { CmsBootGate } from "@/components/site/CmsBootGate";
 import { CmsProvider } from "@/lib/cms/CmsProvider";
 import { fetchCmsStore } from "@/lib/cms/client-store";
 import type { CmsStore } from "@/lib/cms/types";
+import { ComingSoon } from "@/components/site/ComingSoon";
+import { COMING_SOON, OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site-config";
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">الصفحة غير موجودة</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          الصفحة التي تبحث عنها غير موجودة أو تم نقلها.
         </p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            الصفحة الرئيسية
           </Link>
         </div>
       </div>
@@ -49,10 +51,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          تعذّر تحميل الصفحة
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or go back to the home page.
+          حدث خطأ من جانبنا. حاول إعادة التحميل أو العودة إلى الصفحة الرئيسية.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -62,13 +64,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            حاول مرة أخرى
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            الصفحة الرئيسية
           </a>
         </div>
       </div>
@@ -89,7 +91,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Solala سلالة" },
       { property: "og:locale", content: "ar_EG" },
       { property: "og:url", content: "https://solalaa.com/" },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: SITE_NAME },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: OG_IMAGE },
+      { name: "theme-color", content: "#0f3d2e" },
+      { name: "format-detection", content: "telephone=no" },
     ],
     links: [
       { rel: "canonical", href: "https://solalaa.com/" },
@@ -102,7 +111,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap",
       },
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/solala-logo.png", type: "image/png" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { rel: "icon", href: "/icon-512.png", type: "image/png", sizes: "512x512" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
   loader: async (): Promise<{ cmsStore: CmsStore | null }> => {
@@ -127,15 +139,23 @@ function RootShell({ children }: { children: ReactNode }) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              name: "Solala سلالة",
-              url: "https://solalaa.com/",
-              logo: "https://solalaa.com/solala-logo.png",
-              description: "منصة عربية للتدريب الزراعي والاستشارات وريادة الأعمال.",
-              inLanguage: "ar",
-            }),
+            __html: JSON.stringify([
+              {
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                name: SITE_NAME,
+                url: `${SITE_URL}/`,
+                logo: `${SITE_URL}/solala-logo.png`,
+                description: "منصة عربية للتدريب الزراعي والاستشارات وريادة الأعمال.",
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                name: SITE_NAME,
+                url: `${SITE_URL}/`,
+                inLanguage: "ar",
+              },
+            ]),
           }}
         />
       </head>
@@ -152,6 +172,8 @@ function RootComponent() {
   const { cmsStore } = Route.useLoaderData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdmin = pathname.startsWith("/admin");
+
+  if (COMING_SOON && !isAdmin) return <ComingSoon />;
 
   return (
     <QueryClientProvider client={queryClient}>
