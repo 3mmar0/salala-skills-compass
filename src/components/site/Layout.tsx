@@ -48,7 +48,7 @@ function Logo({ light = false }: { light?: boolean }) {
       aria-label={`${siteName} - الصفحة الرئيسية`}
       className={`inline-flex overflow-hidden rounded-xl ${light ? "bg-white p-1.5" : ""}`}
     >
-      <img src={logo} alt={siteName} width={142} height={147} className="h-12 w-auto" />
+      <img src={logo} alt={siteName} width={512} height={512} className="h-12 w-auto rounded-full" />
     </Link>
   );
 }
